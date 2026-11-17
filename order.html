@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>モバイルオーダー</title>
-    <meta name="theme-color" content="#FFF4F1" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#1A1430" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -30,42 +30,40 @@
     <!-- 写真の無い商品に出す絵（レジが商品名から選んだ絵の印を、メニューに入れて送ってくる） -->
     <script src="vendor/menu-art.js"></script>
     <style>
-        /* お客様のページの配色（パステル。レジとは別の見た目） */
+        /* お客様のページの配色（iOS の考え方：灰色の地に白い面を置き、色は操作の青1色だけ。明るい・暗いの両方） */
         :root {
-            --bg: #FFF4F1; --surface: #FFFFFF; --sunken: #FBEFF3; --text: #2A2140; --sub: #5E5278;
-            --hair: rgba(42, 33, 64, .14); --accent: #5E4A93; --accent-ink: #5E4A93; --accent-soft: #EFE8FA;
-            --danger: #B4233F; --danger-bg: #FFE3EA; --ok: #1F7A55; --ok-bg: #DDF5EA;
+            --bg: #F2F2F7; --surface: #FFFFFF; --sunken: #EFEFF4; --text: #111114; --sub: #6C6C70;
+            --hair: rgba(60, 60, 67, .18); --accent: #0A64D8; --accent-ink: #0A5FC4; --accent-soft: #E5EEFB;
+            --danger: #C42B3A; --danger-bg: #FDE8EA; --ok: #1E7D49; --ok-bg: #E2F4E9;
             --take: #A8520C; --take-bg: #FFEBDD; --eat: #1F7A55; --eat-bg: #DDF5EA;
-            --shadow: 0 0 0 1px rgba(42, 33, 64, .12), 3px 4px 0 rgba(255, 192, 217, .9);
-            --pink: #FFC0D9; --sky: #A0E9FF; --peach: #FFBFA9;
+            --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 20px rgba(0, 0, 0, .06);
             --r: 18px;
             color-scheme: light;
         }
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --bg: #1A1430; --surface: #251D40; --sunken: #2E2550; --text: #F7F0FF; --sub: #CBBFE6;
-                --hair: rgba(247, 240, 255, .16); --accent: #7A64AD; --accent-ink: #FFC0D9; --accent-soft: #3A2D5E;
-                --danger: #FF9DB3; --danger-bg: rgba(255, 90, 130, .15); --ok: #7FE0B4; --ok-bg: rgba(60, 190, 130, .16);
+                --bg: #000000; --surface: #1C1C1E; --sunken: #2C2C2E; --text: #FFFFFF; --sub: #AEAEB2;
+                --hair: rgba(120, 120, 128, .36); --accent: #1F6FE5; --accent-ink: #6CB0FF; --accent-soft: #102A4C;
+                --danger: #FF6B7A; --danger-bg: rgba(255, 69, 58, .16); --ok: #4CD688; --ok-bg: rgba(48, 209, 88, .16);
                 --take: #C8660F; --take-bg: rgba(255, 160, 90, .14); --eat: #2B8A4B; --eat-bg: rgba(60, 190, 130, .16);
-                --shadow: 0 0 0 1px rgba(247, 240, 255, .14), 3px 4px 0 rgba(142, 122, 181, .7);
+                --shadow: 0 0 0 .5px rgba(255, 255, 255, .08);
                 color-scheme: dark;
             }
         }
-        body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(70vmax 55vmax at 0% 0%, color-mix(in srgb, var(--pink) 50%, transparent), transparent 70%), radial-gradient(60vmax 50vmax at 100% 40%, color-mix(in srgb, var(--sky) 36%, transparent), transparent 70%); opacity: .7; }
         * { box-sizing: border-box; }
         /* 素早く2回たたいても画面が拡大しないように（連打しても1回ずつ効く） */
         * { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         button, .item, .rec-card, .tabs { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         html, body { margin: 0; background: var(--bg); color: var(--text); }
         body {
-            font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
             font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%;
             /* いちばん上にいる時は、端末の時刻の帯の下の「ぼかし」に文字がかからないよう、少し下げて始める
                （スクロールした時にぼける分はそのまま） */
             padding: calc(30px + env(safe-area-inset-top, 0px)) 16px calc(110px + env(safe-area-inset-bottom, 0px));
             max-width: 640px; margin: 0 auto;
         }
-        h1 { font-size: 24px; font-weight: 800; margin: 4px 0 2px; text-shadow: .06em .06em 0 var(--pink); }
+        h1 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; margin: 4px 0 2px; }
         .sub { color: var(--sub); font-size: 13px; }
         .notice { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 12px 14px; margin: 12px 0; font-size: 14px; white-space: pre-wrap; }
         .notice.warn { background: var(--danger-bg); color: var(--danger); font-weight: 700; }
@@ -82,12 +80,16 @@
         .step button.plus { background: var(--accent); color: #fff; box-shadow: none; }
         .step button:disabled { opacity: .35; }
         .step .q { min-width: 1.6em; text-align: center; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-        .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--surface); box-shadow: 0 -4px 16px rgba(20, 24, 40, .08); display: flex; align-items: center; gap: 12px; }
+        .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); box-shadow: 0 -.5px 0 var(--hair); display: flex; align-items: center; gap: 12px; }
+        .bar > * { max-width: 608px; }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .bar { background: var(--surface); } }
         .bar .tot { flex: 1; font-size: 13px; color: var(--sub); }
         .bar .tot b { display: block; font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
         .btn { appearance: none; -webkit-appearance: none; border: none; font-family: inherit; min-height: 52px; padding: 0 22px; border-radius: 14px; font-size: 17px; font-weight: 800; background: var(--accent); color: #fff; cursor: pointer; }
-        .btn:disabled { opacity: .4; cursor: default; }
+        /* 押せない時は、色を抜いた灰色に（薄い青に白い字は読みにくい） */
+        .btn:disabled { background: var(--sunken); color: var(--sub); box-shadow: inset 0 0 0 1px var(--hair); cursor: default; }
         .btn.sec { background: var(--sunken); color: var(--text); box-shadow: inset 0 0 0 1px var(--hair); }
+        .btn.sec:disabled { color: var(--sub); }
         .btn.full { width: 100%; }
         .dine { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 14px; }
         .dine button { appearance: none; -webkit-appearance: none; border: none; font-family: inherit; min-height: 64px; border-radius: 16px; font-size: 18px; font-weight: 800; background: var(--surface); color: var(--text); box-shadow: var(--shadow), inset 0 0 0 2px var(--hair); cursor: pointer; }
@@ -230,7 +232,8 @@
         .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         body.std .item { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; margin: 0; overflow: hidden; border-radius: 18px; cursor: pointer; position: relative; }
-        body.std .item.in { box-shadow: inset 0 0 0 2.5px var(--accent), var(--shadow); }
+        /* 選んだ品の青い枠。写真の上にも出るよう、いちばん上に重ねる（写真の下に描くと、枠が半分隠れる） */
+        body.std .item.in::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2.5px var(--accent); pointer-events: none; z-index: 1; }
         .ph { position: relative; aspect-ratio: 1 / 1; background: var(--sunken); display: grid; place-items: center; overflow: hidden; }
         @supports (background: color-mix(in srgb, red 10%, white)) { .ph { background: color-mix(in srgb, var(--ink, #888) 14%, var(--surface)); } }
         .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -253,6 +256,16 @@
         body.std .item .step button { width: 40px; height: 40px; border-radius: 20px; font-size: 21px; }
         body.std .item .so { margin: auto 10px 12px auto; }
         body.std .item.out .ph img { filter: grayscale(1); }
+        /* ＋−は写真の右下に重ねる（カードが短くなり、一度に見える品が増える）。使えない端末では、今までどおり下に置く */
+        @supports (top: calc(100cqw - 1px)) {
+            body.std .item { container-type: inline-size; }
+            body.std .item .step { position: absolute; right: 8px; top: calc(100cqw - 54px); margin: 0; padding: 3px; gap: 2px; border-radius: 999px;
+                background: color-mix(in srgb, var(--surface) 80%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+                box-shadow: 0 0 0 .5px var(--hair), 0 2px 8px rgba(0, 0, 0, .12); }
+            body.std .item .step .q { min-width: 1.4em; }
+            body.std .item .nm { padding-bottom: 12px; }
+            body.std .item .ds { padding-bottom: 12px; margin-top: -8px; }
+        }
         .rec-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .rec-row::-webkit-scrollbar { display: none; }
         .rec-card { flex: 0 0 74%; max-width: 320px; scroll-snap-align: start; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; cursor: pointer; position: relative; }
@@ -922,6 +935,12 @@
         { id: 'fill', label: '具材', pre: '具材', items: ['抜き', '少なめ', '多め'] },
         { id: 'sauce', label: 'ソース', pre: 'ソース', items: ['抜き', '少なめ', '多め'] }
     ];
+    // 品に合う特注だけを出す（パンに「氷」は出さない・ドリンクに「具材」「ソース」は出さない）。
+    // お店が作った分類（x1〜x8）は何の品か分からないので、全部出す
+    function groupsFor(type) {
+        return OPT_GROUPS.filter(g => g.id === 'ice' ? !(type === 'sweet' || type === 'savory')
+            : (g.id === 'fill' || g.id === 'sauce') ? type !== 'drink' : true);
+    }
     function buildOpt(sel) {
         if (!sel) return '';
         const parts = [];
@@ -989,7 +1008,7 @@
         if (!it) { closeItem(); return; }
         const inCart = qty[it.name] || 0, n = esc(it.name), sel = optSel[it.name] || {};
         const c0 = cfg();
-        const opts = c0.opt && !it.soldOut ? `<div class="optp"><div class="g"><b>特注（任意）</b></div>${OPT_GROUPS.map(g => `<div class="g"><b>${g.label}</b><div class="chips">${g.items.map(x => {
+        const opts = c0.opt && !it.soldOut ? `<div class="optp"><div class="g"><b>特注（任意）</b></div>${groupsFor(it.type).map(g => `<div class="g"><b>${g.label}</b><div class="chips">${g.items.map(x => {
             const on = g.multi ? (sel.order || []).includes(x) : sel[g.id] === x;
             return `<button type="button" class="${on ? 'on' : ''}" data-og="${g.id}" data-oi="${x}">${x}</button>`;
         }).join('')}</div></div>`).join('')}</div>` : '';
@@ -1156,7 +1175,7 @@
         $('c-lines').innerHTML = lines.map(l => {
             const sel = optSel[l.name] || {};
             const n = esc(l.name);
-            const panel = c0.opt && optOpen === l.name ? `<div class="optp">${OPT_GROUPS.map(g => `<div class="g"><b>${g.label}</b><div class="chips">${g.items.map(it => {
+            const panel = c0.opt && optOpen === l.name ? `<div class="optp">${groupsFor(l.type).map(g => `<div class="g"><b>${g.label}</b><div class="chips">${g.items.map(it => {
                     const on = g.multi ? (sel.order || []).includes(it) : sel[g.id] === it;
                     return `<button type="button" class="${on ? 'on' : ''}" data-n="${n}" data-og="${g.id}" data-oi="${it}">${it}</button>`;
                 }).join('')}</div></div>`).join('')}<div class="g"><b>そのほか（20文字まで）</b><input type="text" id="opt-other-in" data-n="${n}" maxlength="20" value="${esc(sel.other || '')}" placeholder="例：からし抜き"></div></div>` : '';

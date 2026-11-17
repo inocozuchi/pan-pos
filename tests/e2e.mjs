@@ -28,7 +28,8 @@ const page = await browser.newPage();
 await page.addInitScript(() => { window.__POS_TEST_SAMPLE = true; });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-page.on('console', m => { if (m.type() === 'error') errors.push('console:' + m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::/.test(m.text())) errors.push('console:' + m.text()); });
+await page.route(/^https?:\/\//, r => r.abort());   // 外のサイトにはつながない（試験を速く・同じにする）
 page.on('dialog', d => d.accept());
 await page.goto(indexUrl);
 await page.evaluate(() => { window.print = () => {}; });
@@ -161,6 +162,25 @@ eq('P3-3 精算CSVヘッダ拡充', await page.evaluate(() => {
   exportFacilityCSV(); window.triggerDownload = _d;
   return (captured.split('\n').find(l => l.startsWith('商品名')) || '');
 }), '商品名,カテゴリ,単価,仕入れ数,販売数,消化率(%),残り数,残りの売価,完売時刻,原価,粗利,味,売上');
+
+// バックアップ：書き出した物を取り込むと同じになる・まちがえて取り込んでも「元に戻す」で戻せる
+eq('バックアップ：書き出し→取り込みで売上が同じ・取り込んだ後に元に戻せる', await page.evaluate(async () => {
+  let file = ''; const _d = window.triggerDownload; window.triggerDownload = (f, c) => { file = c; };
+  exportBackup(); window.triggerDownload = _d;
+  const n0 = salesHistory.length, sum0 = salesHistory.reduce((a, h) => a + h.total, 0);
+  // 空に近いデータ（売上なし）を貼り付けて取り込む
+  const empty = JSON.parse(file); empty.salesHistory = []; empty.sessionArchive = [];
+  document.getElementById('handoff-paste').value = JSON.stringify(empty);
+  importHandoffData();
+  const afterImport = salesHistory.length;
+  const undoShown = document.getElementById('undo-toast').classList.contains('show');
+  runUndo();
+  const back = salesHistory.length, sum1 = salesHistory.reduce((a, h) => a + h.total, 0);
+  // 書き出した物を取り込み直しても、同じ
+  document.getElementById('handoff-paste').value = file;
+  importHandoffData(); hideUndoToast();
+  return { n0: n0 > 0, afterImport, undoShown, same: back === n0 && sum1 === sum0, again: salesHistory.length === n0 && checkIntegrity().length === 0 };
+}), { n0: true, afterImport: 0, undoShown: true, same: true, again: true });
 
 console.log(`\n${pass} passed, ${fail} failed`);
 console.log('runtime errors:', errors.length ? errors.join('\n') : 'none');

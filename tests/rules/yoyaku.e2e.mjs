@@ -73,7 +73,9 @@ async function page(b, o) {
   if (o.url) await p.goto(o.url);
   return p;
 }
-const L = { EMU, put, get, list, wipe, bookObj, browser, page, wait: ms => new Promise(r => setTimeout(r, ms)) };
+// 決まった時間を待つのではなく、できるまで待つ（試験の端末が遅い時もまちがえない）
+async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { const v = await fn(); if (v) return v; await new Promise(r => setTimeout(r, 250)); } return null; }
+const L = { EMU, put, get, list, wipe, bookObj, browser, page, until, wait: ms => new Promise(r => setTimeout(r, ms)) };
 const C = 'file://' + path.join(ROOT, 'yoyaku.html');
 const A = 'file://' + path.join(ROOT, 'yoyaku-kanri.html');
 let pass = 0, fail = 0;
@@ -153,15 +155,15 @@ async function fillAndCheck(p, name, sid, picks) {
   // 店頭の予約
   await a.click('[data-act="add"]'); await a.waitForSelector('#a-name');
   await a.fill('#a-name', '佐藤'); await a.click('.add-it:nth-child(2) [data-d="1"]');
-  await a.click('#a-go'); await L.wait(2500);
-  const rs2 = await L.list(`books/${bid}/resv`);
+  await a.click('#a-go');
+  const rs2 = await L.until(async () => { const x = await L.list(`books/${bid}/resv`); return x.some(r => r.seq === 2) ? x : null; }, 10000) || await L.list(`books/${bid}/resv`);
   ok('店頭の予約を足せる（No.2・店頭）', rs2.some(r => r.seq === 2 && r.via === 'shop'), rs2.map(r => [r.seq, r.via]));
   // 集計・数え直し
   await a.click('[data-tab="sum"]'); await L.wait(600);
   await L.put(`books/${bid}/tally/c`, { n: 2, c: { st: 7 } });
   await L.wait(800);
-  await a.click('[data-act="recount"]'); await L.wait(2000);
-  const t2 = await L.get(`books/${bid}/tally/c`);
+  await a.click('[data-act="recount"]');
+  const t2 = await L.until(async () => { const x = await L.get(`books/${bid}/tally/c`); return x && !(x.c.st > 0) ? x : null; }, 10000) || await L.get(`books/${bid}/tally/c`);
   ok('数え直すと、品の数が一覧と合う', t2.n === 2 && t2.c.st === undefined || (t2.c.st || 0) === 0 && t2.c[Object.keys(t2.c).find(k => k !== 'st')] === 1, t2);
   // 控えのファイル
   await a.click('[data-tab="safe"]'); await L.wait(500);

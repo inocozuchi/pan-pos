@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>ご予約</title>
-    <meta name="theme-color" content="#FFF4F1" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#1A1430" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" href="../../icons/icon-192.png">
     <link rel="apple-touch-icon" href="../../icons/icon-180.png">
@@ -23,39 +23,38 @@
     <script src="data/site.js"></script>
     <script src="data/firebase-config.js"></script>
     <style>
-        /* お客様のページの配色（パステル。レジとは別の見た目） */
+        /* お客様のページの配色（iOS の考え方：灰色の地に白い面を置き、色は操作の青1色だけ。明るい・暗いの両方） */
         :root {
-            --bg: #FFF4F1; --surface: #FFFFFF; --sunken: #FBEFF3; --text: #2A2140; --sub: #5E5278;
-            --hair: rgba(42, 33, 64, .14); --accent: #5E4A93; --accent-ink: #5E4A93; --accent-soft: #EFE8FA;
-            --danger: #B4233F; --danger-bg: #FFE3EA; --ok: #1F7A55; --ok-bg: #DDF5EA;
-            --shadow: 0 0 0 1.5px rgba(42, 33, 64, .9), 4px 5px 0 var(--off, #FFC0D9);
-            --pink: #FFC0D9; --sky: #A0E9FF; --peach: #FFBFA9; --on-accent: #fff;
+            --bg: #F2F2F7; --surface: #FFFFFF; --sunken: #EFEFF4; --text: #111114; --sub: #6C6C70;
+            --hair: rgba(60, 60, 67, .18); --accent: #0A64D8; --accent-ink: #0A5FC4; --accent-soft: #E5EEFB;
+            --danger: #C42B3A; --danger-bg: #FDE8EA; --ok: #1E7D49; --ok-bg: #E2F4E9;
+            --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 20px rgba(0, 0, 0, .06);
+            --on-accent: #fff;
             --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
             --r: 20px;
             color-scheme: light;
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #1A1430; --surface: #251D40; --sunken: #2E2550; --text: #F7F0FF; --sub: #CBBFE6;
-                --hair: rgba(247, 240, 255, .16); --accent: #FFC0D9; --accent-ink: #FFC0D9; --accent-soft: #3A2D5E;
-                --danger: #FF9DB3; --danger-bg: rgba(255, 90, 130, .15); --ok: #7FE0B4; --ok-bg: rgba(60, 190, 130, .16);
-                --shadow: 0 0 0 1.5px rgba(247, 240, 255, .45), 4px 5px 0 var(--off, #8E7AB5);
-                --on-accent: #2A2140;
+                --bg: #000000; --surface: #1C1C1E; --sunken: #2C2C2E; --text: #FFFFFF; --sub: #AEAEB2;
+                --hair: rgba(120, 120, 128, .36); --accent: #1F6FE5; --accent-ink: #6CB0FF; --accent-soft: #102A4C;
+                --danger: #FF6B7A; --danger-bg: rgba(255, 69, 58, .16); --ok: #4CD688; --ok-bg: rgba(48, 209, 88, .16);
+                --shadow: 0 0 0 .5px rgba(255, 255, 255, .08);
+                --on-accent: #fff;
                 color-scheme: dark;
             }
         }
         html { background: var(--bg); }
-        body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(70vmax 55vmax at 0% 0%, color-mix(in srgb, var(--pink) 55%, transparent), transparent 70%), radial-gradient(60vmax 50vmax at 100% 40%, color-mix(in srgb, var(--sky) 40%, transparent), transparent 70%), radial-gradient(60vmax 50vmax at 30% 100%, color-mix(in srgb, var(--peach) 40%, transparent), transparent 70%); opacity: .75; }
         h1, p { text-wrap: pretty; word-break: auto-phrase; }
         * { box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         html, body { margin: 0; color: var(--text); }
         body {
-            font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
             font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%;
             padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(110px + env(safe-area-inset-bottom, 0px));
             max-width: 640px; margin: 0 auto;
         }
-        h1 { font-size: 26px; font-weight: 800; margin: 2px 0 4px; overflow-wrap: anywhere; text-shadow: .06em .06em 0 var(--pink); }
+        h1 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; margin: 2px 0 4px; overflow-wrap: anywhere; }
         .shop { font-size: 13px; font-weight: 800; color: var(--accent-ink); }
         .sub { color: var(--sub); font-size: 13px; }
         .info { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; margin: 12px 0; }
@@ -78,15 +77,21 @@
         .step button.plus { background: var(--accent); color: var(--on-accent); box-shadow: none; }
         .step button { border-radius: 50%; transition: transform 140ms var(--ease-out); }
         .step button:active:not(:disabled) { transform: scale(.9); }
-        .step button:disabled { opacity: .35; }
+        .step button:disabled { opacity: .4; }
+        /* 押せない＋は、色を抜いて灰色に（薄い青だと、押せるように見えるため） */
+        .step button.plus:disabled { opacity: 1; background: var(--sunken); color: var(--sub); box-shadow: inset 0 0 0 1px var(--hair); }
         .step .q { min-width: 1.6em; text-align: center; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-        .bar { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-width: 616px; margin: 0 auto; padding: 10px 10px 10px 18px; border-radius: 99px; background: var(--surface); box-shadow: 0 10px 30px rgba(42, 33, 64, .22), 0 0 0 1.5px var(--hair); display: flex; align-items: center; gap: 12px; }
+        .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); box-shadow: 0 -.5px 0 var(--hair); display: flex; align-items: center; gap: 12px; }
+        .bar > * { max-width: 608px; }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .bar { background: var(--surface); } }
         .bar .tot { flex: 1; font-size: 13px; color: var(--sub); }
         .bar .tot b { display: block; font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
-        .btn { appearance: none; -webkit-appearance: none; border: none; font-family: inherit; min-height: 52px; padding: 0 22px; border-radius: 99px; font-size: 17px; font-weight: 800; background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: 3px 4px 0 var(--pink); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
-        .btn:active:not(:disabled) { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--pink); }
-        .btn:disabled { opacity: .4; cursor: default; }
+        .btn { appearance: none; -webkit-appearance: none; border: none; font-family: inherit; min-height: 52px; padding: 0 22px; border-radius: 14px; font-size: 17px; font-weight: 700; background: var(--accent); color: var(--on-accent); cursor: pointer; transition: transform 160ms var(--ease-out); }
+        .btn:active:not(:disabled) { transform: scale(.97); }
+        /* 押せない時は、色を抜いた灰色に（薄い青に白い字は読みにくい） */
+        .btn:disabled { background: var(--sunken); color: var(--sub); box-shadow: inset 0 0 0 1px var(--hair); cursor: default; }
         .btn.sec { background: var(--sunken); color: var(--text); box-shadow: inset 0 0 0 1px var(--hair); }
+        .btn.sec:disabled { color: var(--sub); }
         .btn.full { width: 100%; margin-top: 10px; }
         .form { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; margin: 12px 0; }
         .form label { display: block; font-size: 13px; font-weight: 800; color: var(--sub); margin: 12px 0 6px; }
@@ -99,14 +104,19 @@
         .lines > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; font-variant-numeric: tabular-nums; }
         .lines > div.t { font-weight: 800; font-size: 18px; }
         .card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); padding: 18px; margin: 12px 0; text-align: center; }
-        .card.ok { --off: #A0E9FF; background: var(--surface); background-image: radial-gradient(color-mix(in srgb, var(--pink) 60%, transparent) 1.6px, transparent 2px); background-size: 12px 12px; }
-        .item, .info, .form, .lines, .card { animation: rise 520ms var(--ease-out) both; }
+        .card.ok { background: var(--surface); }
+        .item, .info, .form, .lines, .card { animation: rise 280ms var(--ease-out) both; }
         @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
         /* 出てくる動きは、はじめて出た時だけ（押すたびに一覧を作り直すので、2回目からは動かさない） */
         body.settled .item, body.settled .info, body.settled .form, body.settled .lines { animation: none; }
         @media (prefers-reduced-motion: reduce) { .item, .info, .form, .lines, .card { animation: fade 200ms ease both; } .step button:active, .btn:active { transform: none; } }
         @keyframes fade { from { opacity: 0; } }
         .card .k { font-size: 13px; color: var(--sub); font-weight: 700; }
+        .card.ok .k { color: var(--ok); font-size: 15px; }
+        /* 受け付けた印（色だけに頼らず、チェックの形でも知らせる） */
+        .okmark { display: block; width: 52px; height: 52px; margin: 2px auto 8px; }
+        .okmark circle { fill: var(--ok); }
+        .okmark path { fill: none; stroke: var(--surface); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
         .card .no { font-size: 56px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
         .card .st { font-size: 18px; font-weight: 800; margin-top: 4px; }
         .card .lines { text-align: left; box-shadow: none; background: transparent; padding: 0; }
@@ -354,7 +364,7 @@
             try { localStorage.setItem('taizanboku_resv_me', JSON.stringify({ name, tel })); } catch (e) {}
             Object.keys(cart).forEach(k => delete cart[k]);
             step = 'items';
-            $('main').innerHTML = `<div class="card ok"><div class="k">ご予約を受け付けました</div><div class="no">No.${seq}</div>
+            $('main').innerHTML = `<div class="card ok"><svg class="okmark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M7 12.4l3.3 3.3L17.2 8.8"/></svg><div class="k">ご予約を受け付けました</div><div class="no">No.${seq}</div>
                 <div class="st">${esc(name)} 様${pickup ? `・${esc(pickup)}ごろ受け取り` : ''}</div>${linesHtml(items, total)}</div>
                 <div class="notice">受け取りの時に、お名前か予約番号（No.${seq}）をお伝えください。この画面をお見せいただいてもかまいません。<br>取り消す時は、お店にご連絡ください。</div>
                 <button class="btn sec full" onclick="location.reload()">ほかの品も予約する</button>`;
