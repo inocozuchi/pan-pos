@@ -23923,6 +23923,36 @@
     function saveResvCfg() { try { localStorage.setItem(RESV_CFG_KEY, JSON.stringify(resvCfg)); } catch (e) {} }
     loadResvCfg();   // 前の版の「予約フォームの設定」（予定ごとの決まりの、はじめの値にする）
     loadPlans();
+    seedPresetPlans();
+
+    // 前もって用意した予定（data/active-event.js の PRESET_PLANS）を、この端末の予定に1回だけ足す。
+    // 足した印を覚えるので、端末で消した予定がまた出てくることはない。
+    // 同じ日・同じ名前の予定を自分で作ってあれば、足さない（二重にしない）
+    function seedPresetPlans() {
+        const list = Array.isArray(window.PRESET_PLANS) ? window.PRESET_PLANS : [];
+        if (!list.length) return;
+        const KEY = sk('taizanboku_plans_preset');
+        let seen = [];
+        try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { seen = []; }
+        if (!Array.isArray(seen)) seen = [];
+        let added = 0;
+        list.forEach(x => {
+            if (!x || typeof x !== 'object' || !/^[A-Za-z0-9]{16,40}$/.test(x.id) || seen.includes(x.id)) return;
+            seen.push(x.id);
+            if (planById(x.id) || salePlans.some(p => p.name === String(x.name || '') && p.date === x.date)) return;
+            const set = (window.PRODUCT_SETS || {})[x.set] || ACTIVE_EVENT_SET;
+            const st = Math.floor(Number(x.stock));
+            const prods = buildProductsFromSet(set).map(p => (st > 0 && !p.unlimited) ? Object.assign(p, { stock: st, initialStock: st }) : p);
+            salePlans.push(normPlan({
+                id: x.id, name: x.name, kind: x.kind, date: x.date, start: x.start, end: x.end,
+                place: x.place, org: x.org, collab: x.collab, comment: x.comment,
+                products: prods, resv: { on: x.resv === true ? null : false, pickups: [] }
+            }));
+            added++;
+        });
+        try { localStorage.setItem(KEY, JSON.stringify(seen.slice(-100))); } catch (e) {}
+        if (added) savePlans();
+    }
 
     // ---- 日時の見せ方 ----
     const WEEK_JA = ['日', '月', '火', '水', '木', '金', '土'];
